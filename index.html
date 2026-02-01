@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html>
+<body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Clock - Listen for A</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #222;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+      flex-direction: column;
+    }
+    #clock {
+      font-size: 80px;
+      letter-spacing: 5px;
+    }
+    #date {
+      font-size: 30px;
+      margin-top: 10px;
+      color: #ccc;
+    }
+    #status {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #ff0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="clock">00:00:00</div>
+<div id="date">Loading...</div>
+<div id="status">Say the letter "A" (uppercase or lowercase) 🎤</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    let hours = now.getHours().toString().padStart(2,'0');
+    let minutes = now.getMinutes().toString().padStart(2,'0');
+    let seconds = now.getSeconds().toString().padStart(2,'0');
+    document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('date').textContent = now.toLocaleDateString(undefined, options);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Voice recognition
+  const statusEl = document.getElementById('status');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusEl.textContent = "Sorry, your browser doesn't support voice recognition.";
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+
+    recognition.onresult = function(event) {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          const spoken = event.results[i][0].transcript.trim().toLowerCase();
+          // Check if the spoken text is literally "a"
+          if (spoken === "a") {
+            triggerA();
+          }
+        }
+      }
+    };
+
+    recognition.onerror = function(event) {
+      console.error("Speech recognition error:", event.error);
+    }
+
+    recognition.start();
+    statusEl.textContent = 'Listening for the letter "A"... 🎤';
+  }
+
+  // Trigger function
+  function triggerA() {
+    statusEl.textContent = '🎉 You said "A"! Time announced.';
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const msg = `You said A! The time is ${hours}:${minutes}`;
+    const utter = new SpeechSynthesisUtterance(msg);
+    speechSynthesis.speak(utter);
+
+    // Fun visual effect
+    document.body.style.background = '#ff0000';
+    setTimeout(() => document.body.style.background = '#222', 1000);
+  }
+</script>
+
+</body>
+</html>
+
+</body>
+</html>
